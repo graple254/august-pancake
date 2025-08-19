@@ -1,0 +1,631 @@
+{% load static %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ item.title }} - Jadoo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <meta name="description" content="View details and make offers for {{ item.title }} on Jadoo Marketplace">
+    <meta name="author" content="Jadoo Team">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/Jadoo_Fav.png' %}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ item.title }} - Jadoo Marketplace">
+    <meta property="og:description" content="{{ item.description|truncatechars:160 }}">
+    <meta property="og:image" content="{{ item.image1.url }}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:site_name" content="Jadoo Marketplace">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ item.title }} - Jadoo Marketplace">
+    <meta name="twitter:description" content="{{ item.description|truncatechars:160 }}">
+    <meta name="twitter:image" content="{{ item.image1.url }}">
+    <meta name="keywords" content="jadoo marketplace, {{ item.title }}, {{ item.category.get_name_display }}, marketplace">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="en">
+    <meta name="application-name" content="Jadoo Marketplace">
+    
+    <style>
+        body {
+            background: #f8f9fa;
+            padding-bottom: 80px;
+        }
+
+        /* Top Navbar Styles - Matching home.html */
+        .navbar-top {
+            background: #ffffff;
+            border-radius: 50px;
+            margin: 10px 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 0.5rem 1rem;
+        }
+        .navbar-brand img {
+            max-width: 140px;
+        }
+        .nav-search {
+            max-width: 500px;
+            width: 100%;
+            border-radius: 25px;
+            background: #f1f3f5;
+        }
+        .nav-search input {
+            border: none;
+            background: transparent;
+            padding-left: 2.5rem;
+        }
+        .nav-search .bi-search {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        .nav-link {
+            color: #333;
+            transition: color 0.2s;
+        }
+        .nav-link:hover {
+            color: #28a745;
+        }
+        .btn-nav {
+            background: linear-gradient(90deg, #28a745, #34c759);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-nav:hover {
+            background: linear-gradient(90deg, #218838, #2ecc71);
+            transform: translateY(-2px);
+        }
+
+        /* Item Detail Styles */
+        .item-container {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin: 20px auto;
+            padding: 2rem;
+        }
+
+        /* Image Gallery Styles */
+        .gallery-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .main-image-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-bottom: 1rem;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+
+        .thumbnails-container {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+        }
+
+        .thumbnail {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .thumbnail:hover {
+            transform: translateY(-2px);
+        }
+
+        .thumbnail.active {
+            border-color: #28a745;
+        }
+
+        /* Item Details Styles */
+        .item-details {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .item-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-badge {
+            background: linear-gradient(90deg, #28a745, #34c759);
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .converted-price {
+            background: #f8f9fa;
+            color: #6c757d;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-left: 1rem;
+        }
+
+        .item-meta {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item i {
+            width: 24px;
+            color: #28a745;
+            margin-right: 0.5rem;
+        }
+
+        .trade-badge {
+            background: #17a2b8;
+            color: #fff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .description-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-btn {
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: #128C7E;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Trade Modal Styles */
+        .trade-item-card {
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .trade-item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .trade-item-card.selected {
+            border: 2px solid #28a745;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .item-container {
+                padding: 1rem;
+            }
+
+            .main-image-container {
+                height: 300px;
+            }
+
+            .thumbnail {
+                width: 80px;
+                height: 80px;
+            }
+
+            .item-title {
+                font-size: 1.5rem;
+            }
+        }
+                /* Bottom Navbar Styles */
+        .navbar-bottom {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: #ffffff;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 0.5rem 1rem;
+            z-index: 1000;
+        }
+        .navbar-bottom .nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        .navbar-bottom .nav-link.active {
+            color: #28a745;
+        }
+        .navbar-bottom .nav-link i {
+            font-size: 1.2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        /* Back Button Styles */
+        .back-button {
+            position: fixed;
+            left: 30px;
+            top: 100px;
+            background: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: none;
+        }
+        .back-button:hover {
+            transform: translateX(-5px);
+            color: #28a745;
+        }
+        @media (min-width: 992px) {
+            .back-button {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-top">
+        <div class="container-fluid" style="max-width: 1500px;">
+            <a class="navbar-brand" href="/">
+                <img src="{% static 'img/jadoo1.svg' %}" alt="Jadoo Marketplace Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="nav-search mx-auto position-relative">
+                    <form method="GET" action="/">
+                        <input type="text" name="q" class="form-control" placeholder="Search items..." value="{{ request.GET.q|default:'' }}" aria-label="Search items">
+                        <i class="bi bi-search form-icon"></i>
+                    </form>
+                </div>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house me-1"></i>Home
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile/">
+                            <i class="bi bi-person me-1"></i>Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/logout/" class="btn btn-nav">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a href="/login/" class="btn btn-nav me-2">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/signup/" class="btn btn-nav">
+                            <i class="fas fa-person-plus me-1"></i>Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="max-width: 1500px;">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="item-container">
+            <div class="row">
+                <!-- Image Gallery -->
+                <div class="col-lg-8">
+                    <div class="gallery-container">
+                        <div class="main-image-container">
+                            <img src="{{ item.image1.url }}" class="main-image" id="mainImage" alt="{{ item.title }}">
+                        </div>
+                        <div class="thumbnails-container">
+                            <img src="{{ item.image1.url }}" class="thumbnail active" onclick="updateMainImage(this)" alt="Image 1">
+                            {% if item.image2 %}
+                            <img src="{{ item.image2.url }}" class="thumbnail" onclick="updateMainImage(this)" alt="Image 2">
+                            {% endif %}
+                            {% if item.image3 %}
+                            <img src="{{ item.image3.url }}" class="thumbnail" onclick="updateMainImage(this)" alt="Image 3">
+                            {% endif %}
+                            {% if item.image4 %}
+                            <img src="{{ item.image4.url }}" class="thumbnail" onclick="updateMainImage(this)" alt="Image 4">
+                            {% endif %}
+                            {% if item.image5 %}
+                            <img src="{{ item.image5.url }}" class="thumbnail" onclick="updateMainImage(this)" alt="Image 5">
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item Details -->
+                <div class="col-lg-4">
+                    <div class="item-details">
+                        <h1 class="item-title">{{ item.title }}</h1>
+                        
+                        {% if item.price_amount %}
+                        <div>
+                            <span class="price-badge">
+                                <i class="bi bi-tag-fill me-2"></i>{{ item.price_amount|format_price:item.price_currency }}
+                            </span>
+                            {% if item.price_currency != user_currency %}
+                            <span class="converted-price">
+                                <i class="bi bi-currency-exchange me-1"></i>
+                                {% format_converted_price item.price_amount item.price_currency user_currency %}
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if item.is_for_trade %}
+                        <div class="trade-badge">
+                            <i class="bi bi-arrow-left-right me-2"></i>Available for Trade
+                        </div>
+                        {% endif %}
+
+                        <div class="item-meta">
+                            <div class="meta-item">
+                                <i class="bi bi-grid-fill"></i>
+                                <span><strong>Category:</strong> {{ item.category.get_name_display }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-star-fill"></i>
+                                <span><strong>Condition:</strong> {{ item.condition }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <span><strong>Location:</strong> {{ item.location }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-clock-fill"></i>
+                                <span><strong>Listed:</strong> {{ item.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+
+                        <div class="description-section">
+                            <h5><i class="bi bi-file-text me-2"></i>Description</h5>
+                            <p class="mb-0">{{ item.description }}</p>
+                        </div>
+
+                        <div class="action-buttons">
+                            {% if user.is_authenticated and user != item.owner %}
+                                {% if item.is_for_trade %}
+                                    {% if existing_request %}
+                                        <button class="btn btn-secondary action-btn" disabled>
+                                            <i class="bi bi-clock"></i>Trade Request Pending
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-primary action-btn" data-bs-toggle="modal" data-bs-target="#tradeModal">
+                                            <i class="bi bi-arrow-left-right"></i>Offer Trade
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+                                
+                                {% if item.contact_phone_number %}
+                                    <a href="https://wa.me/{{ item.contact_phone_number }}" 
+                                       class="btn whatsapp-btn action-btn" 
+                                       target="_blank">
+                                        <i class="bi bi-whatsapp"></i>Contact on WhatsApp
+                                    </a>
+                                {% endif %}
+                            {% elif not user.is_authenticated %}
+                                <a href="/login/" class="btn btn-primary action-btn">
+                                    <i class="bi bi-box-arrow-in-right"></i>Login to Interact
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button (Visible on large screens) -->
+<a href="/" class="back-button">
+    <i class="bi bi-arrow-left"></i>
+    <span>Back to Home</span>
+</a>
+
+<!-- Bottom Navbar (Visible on small screens) -->
+<nav class="navbar navbar-bottom d-lg-none" aria-label="Bottom navigation">
+    <ul class="nav w-100 d-flex justify-content-around">
+        <li class="nav-item">
+            <a class="nav-link" href="/">
+                <i class="bi bi-house"></i><span>Home</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% if user.is_authenticated %}/profile/{% else %}/login/{% endif %}">
+                <i class="bi bi-person"></i><span>Profile</span>
+            </a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#createItemModal">
+                <i class="bi bi-plus-lg"></i><span>Add Listing</span>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+    <!-- Trade Modal -->
+    {% if user.is_authenticated and item.is_for_trade and user != item.owner %}
+    <div class="modal fade" id="tradeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Offer Item for Trade</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% if user_items %}
+                        <form id="tradeForm" method="POST">
+                            {% csrf_token %}
+                            <p class="text-muted mb-4">Select one of your items to offer for trade:</p>
+                            
+                            <div class="row row-cols-1 row-cols-md-2 g-4">
+                                {% for user_item in user_items %}
+                                <div class="col">
+                                    <div class="card trade-item-card h-100" onclick="selectTradeItem('{{ user_item.id }}')">
+                                        <img src="{{ user_item.image1.url }}" class="card-img-top" alt="{{ user_item.title }}" 
+                                             style="height: 200px; object-fit: cover;">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ user_item.title }}</h6>
+                                            <p class="card-text small text-muted">{{ user_item.description|truncatechars:100 }}</p>
+                                        </div>
+                                        <div class="card-footer bg-transparent">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="offered_item" 
+                                                       value="{{ user_item.id }}" id="item{{ user_item.id }}">
+                                                <label class="form-check-label" for="item{{ user_item.id }}">
+                                                    Select for trade
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <h4 class="mt-3">No Items Available for Trade</h4>
+                            <p class="text-muted">You don't have any items marked as available for trade.</p>
+                            <a href="/" class="btn btn-primary mt-2">List an Item</a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    {% if user_items %}
+                    <button type="submit" form="tradeForm" class="btn btn-primary">
+                        <i class="bi bi-arrow-left-right"></i>Send Trade Request
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Update main image when clicking thumbnails
+        function updateMainImage(thumbnail) {
+            // Update main image
+            document.getElementById('mainImage').src = thumbnail.src;
+            
+            // Update active state of thumbnails
+            document.querySelectorAll('.thumbnail').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            thumbnail.classList.add('active');
+        }
+
+        // Handle trade item selection
+        function selectTradeItem(itemId) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.trade-item-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Find the radio input and card for the selected item
+            const radio = document.getElementById('item' + itemId);
+            const card = radio.closest('.trade-item-card');
+            
+            // Select the radio and highlight the card
+            radio.checked = true;
+            card.classList.add('selected');
+        }
+
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+</body>
+</html>

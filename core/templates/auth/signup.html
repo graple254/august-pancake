@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Jadoo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <meta name="description" content="Jadoo is a peer-to-peer marketplace that helps its users sell or trade items they no longer need. Sign up to access our marketplace.">
+    <meta name="author" content="Jadoo Team">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/Jadoo_Fav.png' %}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Jadoo Marketplace — Sign Up">
+    <meta property="og:description" content="Join Jadoo Marketplace to sell or trade items you no longer need. Sign up today!">
+    <meta property="og:image" content="{% static 'img/Jadoo.png' %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}/index/">
+    <meta property="og:site_name" content="Jadoo Marketplace">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Jadoo Marketplace Sign Up">
+    <meta name="twitter:description" content="Join Jadoo Marketplace to sell or trade items you no longer need. Sign up today!">
+    <meta name="twitter:image" content="{% static 'img/Jadoo.png' %}">
+    <meta name="keywords" content="jadoo marketplace, sell items, trade items, peer-to-peer marketplace">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="en">
+    <meta name="application-name" content="Jadoo Marketplace">
+    <style>
+        body {
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        .card {
+            border: none;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        .logo-img {
+            max-width: 140px;
+            margin-bottom: 1.5rem;
+        }
+        .form-floating .form-control {
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding-left: 2.75rem;
+            height: 48px;
+        }
+        .form-floating .form-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            transition: color 0.2s ease;
+        }
+        .form-floating .form-control:focus ~ .form-icon {
+            color: #28a745;
+        }
+        .form-floating label {
+            padding-left: 2.75rem;
+            color: #6c757d;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #28a745, #34c759);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #218838, #2ecc71);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        .btn-primary .fa-sign-in-alt {
+            transition: transform 0.2s ease;
+        }
+        .btn-primary:hover .fa-sign-in-alt {
+            transform: translateX(4px);
+        }
+        .alert {
+            border-radius: 8px;
+            background: #f8d7da;
+            border: none;
+        }
+        .text-muted {
+            font-size: 0.9rem;
+        }
+        .trust-links a {
+            color: #28a745;
+            text-decoration: none;
+        }
+        .trust-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-sm-10 col-11">
+                <div class="card">
+                    <div class="text-center mb-4">
+                        <img src="{% static 'img/jadoo1.svg' %}" alt="Jadoo Marketplace Logo" class="logo-img">
+                        <h4 class="fw-bold">Welcome to Jadoo</h4>
+                        <p class="text-muted">A peer-to-peer marketplace that helps its users sell or trade items they no longer need. Start with your email!</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="POST" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="form-floating mb-4 position-relative">
+                            <input type="email" name="email" id="email" class="form-control form-control-with-icon" required placeholder="Your email" aria-describedby="emailHelp">
+                            <i class="bi bi-envelope-fill form-icon"></i>
+                            <label for="email">Your email</label>
+                            <div class="invalid-feedback">
+                                Please enter a valid email address.
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Join Us
+                        </button>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">You’ll receive an email to complete your signup.</small>
+                        </div>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small>Already have an account? <a href="{% url 'login' %}" class="text-primary">Login</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Bootstrap form validation
+        (function () {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+</body>
+</html>

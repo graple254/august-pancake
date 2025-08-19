@@ -1,0 +1,445 @@
+{% load static %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }}'s Profile - Jadoo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/Jadoo_Fav.png' %}">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 80px;
+        }
+
+        .navbar-top {
+            background: #fff;
+            border-radius: 50px;
+            margin: 10px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .gradient-green {
+            background: linear-gradient(90deg, #28a745, #34c759);
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #28a745, #34c759);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar-bottom {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            z-index: 1000;
+            background: #fff;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .trade-arrow {
+            font-size: 2rem;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-top">
+        <div class="container-fluid" style="max-width: 1500px;">
+            <a class="navbar-brand" href="/">
+                <img src="{% static 'img/jadoo1.svg' %}" alt="Jadoo" style="max-width: 140px;">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <form class="d-flex mx-auto" style="max-width: 500px;" method="GET" action="/">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="search" class="form-control bg-light border-0" placeholder="Search items...">
+                    </div>
+                </form>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/profile/"><i class="bi bi-person me-1"></i>Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/logout/" class="btn gradient-green text-white">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-4" style="max-width: 1500px;">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Profile Header -->
+        <div class="card mb-4 gradient-green text-white">
+            <div class="card-body p-4">
+                <h2 class="mb-4"><i class="bi bi-person-circle me-2"></i>Welcome, {{ user.username }}!</h2>
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5 class="mb-3"><i class="bi bi-currency-exchange me-2"></i>Currency Preferences</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="currency_preference">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <select name="preferred_currency" class="form-select form-select-lg">
+                                        {% for currency in available_currencies %}
+                                            <option value="{{ currency.id }}" 
+                                                    {% if currency == user_currency %}selected{% endif %}>
+                                                {{ currency.code }} ({{ currency.symbol }}) - {{ currency.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-light w-100 btn-lg">
+                                        <i class="bi bi-save me-2"></i>Update
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-grid-3x3-gap display-4 gradient-text"></i>
+                        <h2 class="gradient-text mt-3">{{ status_counts.total }}</h2>
+                        <p class="text-muted mb-0">Total Items Listed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-check-circle display-4 gradient-text"></i>
+                        <h2 class="gradient-text mt-3">{{ status_counts.available }}</h2>
+                        <p class="text-muted mb-0">Available Items</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-dash-circle display-4 gradient-text"></i>
+                        <h2 class="gradient-text mt-3">{{ status_counts.unavailable }}</h2>
+                        <p class="text-muted mb-0">Unavailable Items</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-pills mb-4 justify-content-center bg-white p-2 rounded-pill shadow-sm">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill px-4" id="items-tab" data-bs-toggle="pill" data-bs-target="#items">
+                    <i class="bi bi-grid-3x3 me-2"></i>My Items
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4" id="trades-tab" data-bs-toggle="pill" data-bs-target="#trades">
+                    <i class="bi bi-arrow-left-right me-2"></i>Trade Requests
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- My Items -->
+            <div class="tab-pane fade show active" id="items">
+                {% if user_items %}
+                <div class="row g-4">
+                    {% for item in user_items %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="position-relative">
+                                <img src="{{ item.image1.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ item.title }}">
+                                <span class="position-absolute top-0 end-0 m-3 badge {% if item.status == 'available' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ item.status|title }}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ item.title }}</h5>
+                                <p class="card-text text-muted">{{ item.description|truncatechars:100 }}</p>
+                                <div class="d-flex gap-2 mb-3">
+                                    {% if item.is_for_trade %}
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-arrow-left-right me-1"></i>For Trade
+                                    </span>
+                                    {% endif %}
+                                    {% if item.price_amount %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-tag me-1"></i>{{ item.price_amount|format_price:item.price_currency }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0">
+                                <div class="d-grid gap-2">
+                                    <a href="/item/{{ item.id }}/" class="btn btn-outline-primary">
+                                        <i class="bi bi-eye me-2"></i>View Details
+                                    </a>
+                                    <button type="button" class="btn btn-outline-success" 
+                                            data-bs-toggle="modal" data-bs-target="#statusModal{{ item.id }}">
+                                        <i class="bi bi-toggles me-2"></i>Change Status
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Modal -->
+                        <div class="modal fade" id="statusModal{{ item.id }}">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header gradient-green text-white">
+                                        <h5 class="modal-title">Update Item Status</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="POST" id="statusForm{{ item.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <select class="form-select form-select-lg" name="status">
+                                                <option value="available" {% if item.status == 'available' %}selected{% endif %}>
+                                                    Available
+                                                </option>
+                                                <option value="unavailable" {% if item.status == 'unavailable' %}selected{% endif %}>
+                                                    Unavailable
+                                                </option>
+                                            </select>
+                                        </form>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" form="statusForm{{ item.id }}" class="btn btn-success">
+                                            <i class="bi bi-check-lg me-2"></i>Update Status
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h3 class="mt-3">No Items Listed Yet</h3>
+                    <p class="text-muted">Start selling or trading by listing your items</p>
+                    <a href="/" class="btn btn-success btn-lg mt-3">
+                        <i class="bi bi-plus-lg me-2"></i>List an Item
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Trade Requests -->
+            <div class="tab-pane fade" id="trades">
+                <ul class="nav nav-pills mb-4 justify-content-center bg-white p-2 rounded-pill shadow-sm">
+                    <li class="nav-item">
+                        <button class="nav-link active rounded-pill px-4" id="received-tab" data-bs-toggle="pill" data-bs-target="#received">
+                            <i class="bi bi-inbox me-2"></i>Received ({{ received_requests|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link rounded-pill px-4" id="sent-tab" data-bs-toggle="pill" data-bs-target="#sent">
+                            <i class="bi bi-send me-2"></i>Sent ({{ sent_requests|length }})
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Received Requests -->
+                    <div class="tab-pane fade show active" id="received">
+                        {% if received_requests %}
+                        {% for trade in received_requests %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3 text-center">
+                                        <img src="{{ trade.requested_item.image1.url }}" class="rounded" 
+                                             style="width: 100px; height: 100px; object-fit: cover;" alt="Your Item">
+                                        <h6 class="mt-2 mb-0">Your Item</h6>
+                                        <small class="text-muted">{{ trade.requested_item.title }}</small>
+                                    </div>
+                                    <div class="col-md-1 text-center">
+                                        <i class="bi bi-arrow-left-right trade-arrow"></i>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <img src="{{ trade.offered_item.image1.url }}" class="rounded"
+                                             style="width: 100px; height: 100px; object-fit: cover;" alt="Offered Item">
+                                        <h6 class="mt-2 mb-0">Offered Item</h6>
+                                        <small class="text-muted">{{ trade.offered_item.title }}</small>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <p><i class="bi bi-person-circle me-2"></i>From: <strong>{{ trade.sender.username }}</strong></p>
+                                        <p><i class="bi bi-clock me-2"></i>{{ trade.created_at|timesince }} ago</p>
+                                        <span class="badge {% if trade.status == 'PENDING' %}bg-warning
+                                              {% elif trade.status == 'ACCEPTED' %}bg-success
+                                              {% else %}bg-danger{% endif %} rounded-pill px-3 py-2">
+                                            {{ trade.status|title }}
+                                        </span>
+                                        
+                                        {% if trade.status == 'PENDING' %}
+                                        <div class="mt-3 d-flex gap-2">
+                                            <form method="POST" class="flex-fill">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="trade_request_id" value="{{ trade.id }}">
+                                                <input type="hidden" name="action" value="accept">
+                                                <button type="submit" class="btn btn-success w-100" 
+                                                        onclick="return confirm('Accept this trade? Both items will be marked as unavailable.')">
+                                                    <i class="bi bi-check-lg me-2"></i>Accept
+                                                </button>
+                                            </form>
+                                            <form method="POST" class="flex-fill">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="trade_request_id" value="{{ trade.id }}">
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-danger w-100"
+                                                        onclick="return confirm('Reject this trade?')">
+                                                    <i class="bi bi-x-lg me-2"></i>Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h3 class="mt-3">No Received Trade Requests</h3>
+                            <p class="text-muted">You haven't received any trade requests yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Sent Requests -->
+                    <div class="tab-pane fade" id="sent">
+                        {% if sent_requests %}
+                        {% for trade in sent_requests %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3 text-center">
+                                        <img src="{{ trade.offered_item.image1.url }}" class="rounded"
+                                             style="width: 100px; height: 100px; object-fit: cover;" alt="Your Item">
+                                        <h6 class="mt-2 mb-0">Your Item</h6>
+                                        <small class="text-muted">{{ trade.offered_item.title }}</small>
+                                    </div>
+                                    <div class="col-md-1 text-center">
+                                        <i class="bi bi-arrow-right trade-arrow"></i>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <img src="{{ trade.requested_item.image1.url }}" class="rounded"
+                                             style="width: 100px; height: 100px; object-fit: cover;" alt="Requested Item">
+                                        <h6 class="mt-2 mb-0">Requested Item</h6>
+                                        <small class="text-muted">{{ trade.requested_item.title }}</small>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <p><i class="bi bi-person-circle me-2"></i>To: <strong>{{ trade.receiver.username }}</strong></p>
+                                        <p><i class="bi bi-clock me-2"></i>{{ trade.created_at|timesince }} ago</p>
+                                        <span class="badge {% if trade.status == 'PENDING' %}bg-warning
+                                              {% elif trade.status == 'ACCEPTED' %}bg-success
+                                              {% else %}bg-danger{% endif %} rounded-pill px-3 py-2">
+                                            {{ trade.status|title }}
+                                        </span>
+                                        
+                                        {% if trade.status == 'ACCEPTED' %}
+                                        <div class="alert alert-success mt-3 mb-0">
+                                            <i class="bi bi-whatsapp me-2"></i>Contact {{ trade.receiver.username }} at:
+                                            <strong>{{ trade.requested_item.contact_phone_number }}</strong>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-send display-1 text-muted"></i>
+                            <h3 class="mt-3">No Sent Trade Requests</h3>
+                            <p class="text-muted">You haven't sent any trade requests yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navbar -->
+    <nav class="navbar-bottom d-lg-none">
+        <ul class="nav justify-content-around">
+            <li class="nav-item">
+                <a class="nav-link text-center py-2" href="/">
+                    <i class="bi bi-house d-block"></i>
+                    <small>Home</small>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-center py-2 active" href="/profile/">
+                    <i class="bi bi-person d-block"></i>
+                    <small>Profile</small>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-center py-2" href="#" data-bs-toggle="modal" data-bs-target="#createItemModal">
+                    <i class="bi bi-plus-lg d-block"></i>
+                    <small>Add Listing</small>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
